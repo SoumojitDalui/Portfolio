@@ -1,0 +1,3 @@
+# grab.sh <file in out>...: copy from the PC, prove the size, unpack
+H=${CITY_PC:?set CITY_PC to user@address}; O="-o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=4 -o ServerAliveCountMax=3"
+for f in "$@"; do ok=0; for t in 1 2 3 4 5; do w=$(ssh $O $H "powershell -NoProfile -Command (Get-Item D:\\claude-render\\v3\\out\\$f).Length" 2>/dev/null | tr -dc 0-9); scp -q $O $H:D:/claude-render/v3/out/$f out/ 2>/dev/null; [ -n "$w" ] && [ "$(stat -f %z out/$f)" = "$w" ] && ok=1 && break; sleep 2; done; [ $ok = 1 ] && echo "$f whole, $w bytes" || { echo "$f FAILED"; exit 1; }; case $f in *.tar) tar xf out/$f -C out;; esac; done

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-import { focusTargets, resumeTreeData } from "./data.js?v=first-person";
+import { resumeTreeData } from "./data.js";
 import { buildPortfolioLayout, seededRange } from "./layout.js?v=first-person";
 import { addEzEnvironment } from "./ezEnvironment.js?v=first-person";
 import { createEzTreeFromResume, resumeToEzTreeOptions, getFruitAnchorForDomain } from "./ezTreeAdapter.js?v=first-person";
@@ -55,6 +55,15 @@ const YARD_BOUNDS = {
 
 const root = new THREE.Group();
 scene.add(root);
+const focusTargets = {
+  profile: { position: new THREE.Vector3(0.15, 0, 4.4), lookAt: new THREE.Vector3(0, 0.35, 0) },
+  education: { position: new THREE.Vector3(0.1, 0, 3.2), lookAt: new THREE.Vector3(0, -0.75, 0.4) },
+  experience: { position: new THREE.Vector3(3.4, 0, 3.8), lookAt: new THREE.Vector3(0.4, 1.4, 0) },
+  skills: { position: new THREE.Vector3(-3.2, 0, 4.0), lookAt: new THREE.Vector3(0, 2.4, 0) },
+  projects: { position: new THREE.Vector3(2.6, 0, 4.6), lookAt: new THREE.Vector3(0.5, 2.1, 0) },
+  contact: { position: new THREE.Vector3(0, 0, 5.8), lookAt: new THREE.Vector3(0, 3.2, 0) }
+};
+
 const portfolioLayout = buildPortfolioLayout(resumeTreeData);
 const ezTreeOptions = resumeToEzTreeOptions(resumeTreeData);
 const useEzTreeSkeleton = shouldUseEzTree(window.location.search);

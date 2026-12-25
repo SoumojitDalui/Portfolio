@@ -7,6 +7,8 @@ import { fridgePortfolio } from "../assets/js/fridgeData.js";
 
 test("fridge portfolio keeps the tree and maps resume content into storage zones", () => {
   assert.equal(fridgePortfolio.profile.tree, "./tree.html");
+  assert.equal(fridgePortfolio.profile.resume, "./resume.html");
+  assert.ok(existsSync(fileURLToPath(new URL("../resume.html", import.meta.url))));
   assert.ok(fridgePortfolio.experience.length >= 3);
   assert.ok(fridgePortfolio.academics.length >= 3);
   assert.equal(fridgePortfolio.shelves.length, 4);

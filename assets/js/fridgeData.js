@@ -6,7 +6,8 @@ export const fridgePortfolio = {
     email: "soumdalui.jobs@gmail.com",
     github: "https://github.com/SoumojitDalui",
     source: "https://github.com/SoumojitDalui/Portfolio",
-    tree: "./tree.html"
+    tree: "./tree.html",
+    resume: "./resume.html"
   },
   experience: [
     {

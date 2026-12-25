@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Soumojit Dalui's resume as a single readable, printable page." />
+    <title>Soumojit Dalui | Resume</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1c262c;
+        --muted: #5b666d;
+        --line: rgba(28, 38, 44, 0.16);
+        --accent: #2f6746;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #f2efe7;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+
+      .page {
+        max-width: 50rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 4rem;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 1.6rem;
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-decoration: none;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 2rem;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+
+      .contact-line {
+        margin: 0.45rem 0 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .contact-line a {
+        color: var(--accent);
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      .contact-line a:hover {
+        text-decoration: underline;
+      }
+
+      h2 {
+        margin: 2.1rem 0 0.7rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.82rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .entry {
+        margin-top: 1.1rem;
+      }
+
+      .entry-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 1rem;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+
+      .entry-head strong {
+        font-size: 1rem;
+      }
+
+      .entry-head .when {
+        color: var(--muted);
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+
+      .entry-sub {
+        margin: 0.1rem 0 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      ul {
+        margin: 0.5rem 0 0;
+        padding-left: 1.15rem;
+      }
+
+      li {
+        margin-top: 0.3rem;
+      }
+
+      .skills dt {
+        float: left;
+        clear: left;
+        margin-right: 0.4rem;
+        font-weight: 750;
+      }
+
+      .skills dt::after {
+        content: ":";
+      }
+
+      .skills dd {
+        margin: 0 0 0.35rem;
+      }
+
+      .print-note {
+        margin-top: 2.6rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          font-size: 10.5pt;
+        }
+
+        .page {
+          max-width: none;
+          padding: 0;
+        }
+
+        .back-link,
+        .print-note {
+          display: none;
+        }
+
+        h2 {
+          margin-top: 1.2rem;
+        }
+
+        a {
+          color: inherit;
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a class="back-link" href="./index.html">&larr; Back to the portfolio</a>
+
+      <header>
+        <h1>Soumojit Dalui</h1>
+        <p class="contact-line">
+          Software Engineer &middot; Stony Brook, NY &middot;
+          <a href="mailto:soumdalui.jobs@gmail.com">soumdalui.jobs@gmail.com</a> &middot;
+          <a href="https://github.com/SoumojitDalui" rel="noreferrer">GitHub</a>
+        </p>
+      </header>
+
+      <h2>Summary</h2>
+      <p>
+        Software engineer and M.S. Computer Science student focused on backend systems, web applications, data
+        workflows, and AI-assisted engineering. Prior production experience includes React/Node.js modernization, SQL
+        migrations, AWS serverless automation, Azure OpenAI-backed chatbot workflow support, release validation, and
+        debugging thousands of production issues. Comfortable using AI coding agents and LLM tools as accelerators
+        while keeping code review, testing, documentation, and fundamentals central.
+      </p>
+
+      <h2>Experience</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <strong>Software Engineer &middot; LTIMindtree Ltd.</strong>
+          <span class="when">Jun. 2021 &ndash; Oct. 2024 &middot; Pune, India</span>
+        </div>
+        <ul>
+          <li>Built and shipped production features for customer-facing tax filing applications using React, JavaScript/TypeScript, Node.js, C#, SQL, and AWS.</li>
+          <li>Modernized backend workflows from ASP.NET to Node.js while preserving API contracts, React integration behavior, release validation, and production support paths.</li>
+          <li>Migrated and validated data workflows from MySQL to PostgreSQL, checking SQL query behavior, API responses, stored data outputs, and compatibility across releases.</li>
+          <li>Developed reusable UI components, backend-supported workflows, and validation paths across 11 languages and 3,500+ web components.</li>
+          <li>Implemented C# AWS Lambda functions with S3 for event-driven file handling, validation checks, error handling, and workflow automation.</li>
+          <li>Integrated AI-assisted chatbot workflow support using Azure OpenAI Service, REST hooks, reusable content snippets, response validation logic, and handoff documentation for internal teams.</li>
+          <li>Resolved 2,000+ production issues by debugging UI states, REST/API contracts, SQL defects, integration failures, content defects, and performance regressions.</li>
+          <li>Supported Git-based delivery with peer review, regression validation, release notes, CI/CD-aware updates, and production rollout checks across scheduled application releases.</li>
+          <li>Collaborated with product, QA, operations, and engineering teams to translate support feedback into scoped fixes, and documented workflows, root-cause summaries, and release-support context for distributed teams.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong>Software Engineer (Intern) &middot; Minerva Technology Solutions Ltd.</strong>
+          <span class="when">Jan. 2021 &ndash; May 2021 &middot; Delhi, India</span>
+        </div>
+        <ul>
+          <li>Built a C# command-line utility for data extraction and automated MySQL database integration, reducing manual processing time by 75%.</li>
+          <li>Added input validation, exception handling, connection checks, and repeatable database verification so extracted records could be validated before ingestion.</li>
+          <li>Documented CLI usage, database assumptions, failure cases, and handoff notes so the utility could be maintained after internship completion.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong>Software Engineer (Intern) &middot; Yen Digital</strong>
+          <span class="when">May 2019 &ndash; Jul. 2019 &middot; Gurugram, India</span>
+        </div>
+        <ul>
+          <li>Developed the frontend for a Library Management System using Java Swing and integrated backend data retrieval through the MVC pattern.</li>
+          <li>Implemented UI event handling, search/detail views, transaction screens, form validation, and data-flow debugging for book and member workflows.</li>
+        </ul>
+      </div>
+
+      <h2>Education</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <strong>Stony Brook University &middot; M.S. in Computer Science</strong>
+          <span class="when">Aug. 2025 &ndash; Jun. 2027 (expected)</span>
+        </div>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong>SRM Institute of Science and Technology &middot; B.Tech in Computer Science and Engineering</strong>
+          <span class="when">Jul. 2017 &ndash; Jun. 2021</span>
+        </div>
+      </div>
+
+      <h2>Projects</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <strong><a href="https://github.com/SoumojitDalui/makodb" rel="noreferrer">MakoDB Contribution</a> &middot; C++, Rust, Python, RocksDB, Linux</strong>
+          <span class="when">Feb. 2026 &ndash; Present</span>
+        </div>
+        <ul>
+          <li>Contributed to an open-source database by improving RocksDB-backed persistence/replay support, implementing the missing macOS ARM64 build/test path, fixing socket/thread portability issues, and validating 68/68 tests.</li>
+          <li>Worked through an unfamiliar C++/Rust codebase by tracing build failures, reproducing failing cases locally, isolating platform-specific behavior, and documenting the setup path that did not previously exist.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong><a href="https://github.com/SoumojitDalui/scipy-codebase-search-assistant" rel="noreferrer">SciPy Codebase Search Assistant</a> &middot; Python, NumPy, scikit-learn</strong>
+          <span class="when">2026</span>
+        </div>
+        <ul>
+          <li>Built a Python retrieval tool over SciPy docs/source using chunking, TF-IDF vectors, cosine similarity, ranked result inspection, and structured result formatting for fast codebase navigation.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong><a href="https://github.com/SoumojitDalui/semantic-book-explorer" rel="noreferrer">Semantic Book Explorer</a> &middot; Python, Embeddings, Similarity Search</strong>
+          <span class="when">2026</span>
+        </div>
+        <ul>
+          <li>Built a semantic discovery workflow for nearest-neighbor retrieval over a curated book catalog with similarity scoring and an interactive relationship map.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong><a href="https://github.com/SoumojitDalui/SQMCWebsite" rel="noreferrer">SQMC Website</a> &middot; Next.js, React, TypeScript</strong>
+          <span class="when">May 2023 &ndash; Apr. 2026</span>
+        </div>
+        <ul>
+          <li>Developed and deployed a public website with responsive React components, backend API routes, validated forms, SEO-friendly pages, and Git-based delivery, owning routing, reusable UI sections, contact flows, and releases end to end.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong><a href="https://github.com/SoumojitDalui/domain-adaptation-nanogpt" rel="noreferrer">Domain Adaptation NanoGPT</a> &middot; Python, PyTorch</strong>
+          <span class="when">2026</span>
+        </div>
+        <ul>
+          <li>Experimented with language-model adaptation workflows structured around repeatable training configuration, dataset changes, checkpoint comparison, and observed output quality across text domains.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong><a href="https://github.com/SoumojitDalui/EchoesOfTwoRealms" rel="noreferrer">Echoes of Two Realms</a> &middot; Unity, C#, Python, FastAPI, Gemini</strong>
+          <span class="when">2026</span>
+        </div>
+        <ul>
+          <li>Built a Meta Quest VR escape-room prototype with puzzle orchestration, C# interaction/state logic, Unity XR input, scene transitions, and a Python/FastAPI voice pipeline using Gemini-backed narration.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <strong><a href="https://github.com/SoumojitDalui/Transfer-Songs" rel="noreferrer">Transfer Songs</a> &middot; Python, REST APIs, OAuth</strong>
+          <span class="when">May 2025 &ndash; Present</span>
+        </div>
+        <ul>
+          <li>Built a Python application integrating Spotify and YouTube Music APIs with OAuth, duplicate detection, rate-limit handling, batch transfer behavior, and failure handling for missing or duplicate tracks.</li>
+        </ul>
+      </div>
+
+      <h2>Technical Skills</h2>
+      <dl class="skills">
+        <dt>Languages</dt>
+        <dd>Python, Java, TypeScript, JavaScript, C#, C/C++, Rust, SQL, Bash/Shell</dd>
+        <dt>Backend &amp; APIs</dt>
+        <dd>Node.js, FastAPI, REST APIs, JSON, OAuth, ASP.NET, Java Swing, MVC</dd>
+        <dt>Frontend</dt>
+        <dd>React, Next.js, HTML/CSS, Responsive UI, Form Workflows, UI State Handling</dd>
+        <dt>Data</dt>
+        <dd>PostgreSQL, MySQL, MongoDB, RocksDB, Similarity Search, SQL Query Validation, Data Extraction Workflows</dd>
+        <dt>Cloud &amp; DevOps</dt>
+        <dd>AWS Lambda, AWS S3, Docker, Git/GitHub, Linux, CI/CD Concepts, Edge Functions</dd>
+        <dt>AI/ML Tools</dt>
+        <dd>Azure OpenAI Service, PyTorch, scikit-learn, NumPy, Gemini API, Codex, Claude, Cursor, GitHub Copilot</dd>
+      </dl>
+
+      <h2>Certifications</h2>
+      <ul>
+        <li>Supervised Machine Learning: Regression and Classification &middot; Stanford / Coursera</li>
+        <li>Machine Learning &middot; Stanford / Coursera</li>
+        <li>Introduction to the Internet of Things and Embedded Systems &middot; UC Irvine / Coursera</li>
+      </ul>
+
+      <p class="print-note">Use your browser's print dialog to save this page as a PDF.</p>
+    </div>
+  </body>
+</html>
