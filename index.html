@@ -1,47 +1,215 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Open Soumojit Dalui's interactive portfolio fridge." />
-    <title>Soumojit Dalui | Portfolio Fridge</title>
-    <link rel="preconnect" href="https://unpkg.com" />
-    <link rel="stylesheet" href="assets/css/fridge.css?v=fridge-1" />
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://unpkg.com/three@0.167.1/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.167.1/examples/jsm/"
-        }
-      }
-    </script>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#080e14" />
+    <title>Soumojit Dalui | Software Engineer</title>
+    <meta
+      name="description"
+      content="Explore Soumojit Dalui’s projects, experience and résumé in an interactive high-rise apartment."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Soumojit Dalui | Software Engineer" />
+    <meta property="og:description" content="Visit my apartment and explore the software on my desk." />
+    <meta property="og:url" content="https://soumojitdalui.github.io/Portfolio/" />
+    <meta property="og:image" content="https://soumojitdalui.github.io/Portfolio/assets/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A desk with a glowing terminal in front of a window over a futuristic New York street at dusk"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/apartment/sd.svg" />
+    <link rel="stylesheet" href="assets/css/apartment.css?v=seasons-1" />
+    <script type="module" src="assets/js/desk/main.js?v=street-4"></script>
+    <link rel="stylesheet" href="assets/css/desk.css?v=street-4" />
+    <link rel="preload" href="assets/fonts/rajdhani-bold.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
-    <canvas id="fridge-scene" aria-label="Interactive 3D portfolio refrigerator"></canvas>
-
-    <div id="scene-hint" role="status" aria-live="polite">Open the fridge</div>
-
-    <section id="info-panel" class="overlay-panel" aria-hidden="true">
-      <button class="icon-button close-button" type="button" aria-label="Close" title="Close">×</button>
-      <p id="panel-kicker" class="panel-kicker"></p>
-      <h1 id="panel-title"></h1>
-      <div id="panel-content" class="panel-content"></div>
-      <div id="panel-actions" class="panel-actions"></div>
-    </section>
-
-    <section id="game-panel" class="game-panel" aria-hidden="true">
-      <div class="game-bar">
-        <div>
-          <p id="game-kicker" class="panel-kicker">Mini game</p>
-          <h2 id="game-title"></h2>
-        </div>
-        <div class="game-score"><span id="game-score">0</span> pts</div>
-        <button class="icon-button" id="close-game" type="button" aria-label="Close game" title="Close game">×</button>
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="exit" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5H6m13 0v13" /></symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M21 14A9.7 9.7 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z" />
+      </symbol>
+      <symbol id="cloudy" viewBox="0 0 24 24">
+        <path d="M6 18a5 5 0 1 1 1-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8Z" />
+      </symbol>
+      <symbol id="rain" viewBox="0 0 24 24">
+        <path d="M5 14a4 4 0 1 1 2-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M10 13l-3 7m8-7-3 7m6-2-1 3" />
+      </symbol>
+      <symbol id="storm" viewBox="0 0 24 24">
+        <path d="M5 14a4 4 0 1 1 2-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M14 9l-6 7h6l-4 6" />
+      </symbol>
+      <symbol id="snow" viewBox="0 0 24 24">
+        <path d="M12 2v20M3 7l18 10M3 17 21 7M9 3l3 3 3-3M9 21l3-3 3 3M3 10l3-1-1-4m14 14-1-4 3-1" />
+      </symbol>
+      <symbol id="fog" viewBox="0 0 24 24"><path d="M4 6h13M1 10h21M4 14h15M7 18h15" /></symbol>
+      <symbol id="radio" viewBox="0 0 24 24">
+        <path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-13v16m4-10v4" />
+      </symbol>
+    </svg>
+    <main id="studio" aria-label="Interactive apartment">
+      <canvas
+        id="scene"
+        aria-label="A cyberpunk workstation overlooking New York City in 2077. Choose Profile, Projects, Career, Contact or Terminal on the monitor."
+      ></canvas>
+      <div id="load" role="status">Loading terminal…</div>
+      <div id="tip" hidden></div>
+    </main>
+    <nav class="shortcuts-nav" aria-label="Computer">
+      <a href="#about">Profile</a>
+      <a href="#work">Projects</a>
+      <a href="#logs">Career</a>
+      <a href="#online">Contact</a>
+      <a href="#console">Terminal</a>
+      <a href="#window">City</a>
+    </nav>
+    <div id="computer">
+      <nav id="tabs" aria-label="Personal terminal">
+        <a href="#tv" aria-label="Personal Terminal home" title="Personal Terminal">⌂ Home</a>
+        <a href="#about">Profile</a>
+        <a href="#work">Projects</a>
+        <a href="#logs">Career</a>
+        <a href="#online">Contact</a>
+        <a href="#console">&gt;_ Terminal</a>
+      </nav>
+      <section id="device" tabindex="-1" hidden></section>
+    </div>
+    <div id="notice" role="status"></div>
+    <footer>
+      <span id="keys"></span>
+      <div class="controls">
+        <button id="back" hidden>Desk · Esc</button>
+        <button id="climate" title="Time and weather" aria-label="Time and weather">
+          <svg id="clock-icon"><use href="#moon" /></svg>
+          <time id="clock"></time><small id="location"></small>
+        </button>
+        <button id="sound" aria-label="Play apartment radio" aria-pressed="false">
+          <svg><use href="#radio" /></svg><span>Sound <b>Off</b></span>
+        </button>
+        <a href="resume.html" id="plain" title="Open the printable résumé"
+          ><svg><use href="#arrow" /></svg> Résumé</a
+        >
       </div>
-      <canvas id="game-canvas" aria-label="Portfolio mini game"></canvas>
-      <p id="game-instruction" class="game-instruction"></p>
-    </section>
-
-    <script type="module" src="assets/js/fridge.js?v=fridge-2"></script>
+    </footer>
+    <dialog aria-labelledby="panel-title">
+      <div class="panel-bar">
+        <button id="close" aria-label="Close">
+          <svg><use href="#exit" /></svg>
+        </button>
+      </div>
+      <div id="panel-body">
+        <h2 id="panel-title"></h2>
+        <section id="instructions" hidden>
+          <p>
+            Move the pointer over the desk to identify objects. Select Projects on the computer to browse your
+            work. Select the window to lean out over New York in 2077, then drag to look around and scroll to
+            zoom. Select the lamp to switch it on or off, the cup to toggle steam, or the radio for music. Use
+            the switch beside the keyboard or press R to toggle the room lights.
+          </p>
+          <p>
+            Choose Home on any computer page to return to the monitor menu. Use C for the command terminal, M
+            for music, Z to focus the monitor and Esc for the desk. The clock controls time and weather.
+          </p>
+          <p>
+            Keys 1–3 switch between Home, Projects and Career. Keys 4–6 toggle the monitor’s underscan, sync
+            offset and blue channel. Press P for profile or ? for help.
+          </p>
+          <button class="link" id="motion">Pause motion</button>
+          <h3>Open a device</h3>
+          <p>
+            <a href="#console">Terminal</a> · <a href="#music">Radio</a> · <a href="#window">Window</a> ·
+            <a href="#tv">Monitor</a>
+          </p>
+          <h3>Other views</h3>
+          <a href="resume.html">Printable résumé</a> ·
+          <a href="panorama.html">Apartment panorama</a>
+          <h3>Credits</h3>
+          <p>
+            Room concept inspired by
+            <a href="https://felixrieseberg.com/" target="_blank" rel="noreferrer">Felix Rieseberg</a>. Built
+            with Three.js, original synth music and a street rendered in
+            <a href="https://www.blender.org/">Blender</a> with free models from
+            <a href="https://mint.gg/free-3d-models">Mint</a>, surfaces from
+            <a href="https://ambientcg.com/">ambientCG</a> and motion from
+            <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>. Weather by
+            <a href="https://open-meteo.com/">Open-Meteo</a>.
+          </p>
+        </section>
+        <section id="conditions" hidden>
+          <p id="reading"></p>
+          <div class="fields">
+            <label
+              >Lighting<select id="lighting">
+                <option value="auto">Automatic</option>
+                <option value="day">Day</option>
+                <option value="twilight">Twilight</option>
+                <option value="night">Night</option>
+              </select></label
+            >
+            <label
+              >Weather<select id="weather">
+                <option value="auto">Automatic</option>
+                <option value="clear">Clear</option>
+                <option value="cloudy">Cloudy</option>
+                <option value="fog">Fog</option>
+                <option value="rain">Rain</option>
+                <option value="storm">Storm</option>
+                <option value="snow">Snow</option>
+              </select></label
+            >
+            <label
+              >Season<select id="season">
+                <option value="auto">Automatic</option>
+                <option value="winter">Winter</option>
+                <option value="spring">Spring</option>
+                <option value="summer">Summer</option>
+                <option value="autumn">Autumn</option>
+              </select></label
+            >
+          </div>
+          <button class="link" id="auto">Restore automatic settings</button>
+          <h3>Live weather</h3>
+          <p>
+            The window follows New York City’s time, seasons and weather from
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>. To change the
+            view, search for a city or share your approximate location.
+          </p>
+          <form id="find-city">
+            <input
+              type="search"
+              id="city-name"
+              placeholder="City name"
+              aria-label="City name"
+              required
+              maxlength="90"
+            /><button class="gold">Search</button>
+          </form>
+          <div id="cities"></div>
+          <button class="link" id="new-york" hidden>Use New York</button>
+          <button class="link" id="locate">Use my location</button>
+          <button class="link" id="disconnect" hidden>Disconnect</button>
+          <p role="status" id="status"></p>
+          <button class="link" id="switch-lights" aria-pressed="true">Room lights</button>
+          <button class="link" id="info">Controls and credits</button>
+        </section>
+      </div>
+    </dialog>
+    <noscript
+      ><style>
+        #studio,
+        .shortcuts-nav,
+        footer {
+          display: none;
+        }</style
+      ><a href="resume.html">View my résumé and projects</a></noscript
+    >
   </body>
 </html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#080e14" />
+    <title>Soumojit Dalui | Software Engineer</title>
+    <meta
+      name="description"
+      content="Explore Soumojit Dalui’s projects, experience and résumé in an interactive high-rise apartment."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Soumojit Dalui | Software Engineer" />
+    <meta property="og:description" content="Visit my apartment and explore the software on my desk." />
+    <meta property="og:image" content="assets/apartment/night.webp" />
+    <link rel="icon" href="assets/apartment/sd.svg" />
+    <link rel="stylesheet" href="assets/css/apartment.css?v=seasons-1" />
+    <script type="module" src="assets/js/apartment.js?v=midtown-1"></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12" /></symbol>
+      <symbol id="exit" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5H6m13 0v13" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7" /></symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M21 14A9.7 9.7 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z" />
+      </symbol>
+      <symbol id="cloudy" viewBox="0 0 24 24">
+        <path d="M6 18a5 5 0 1 1 1-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8Z" />
+      </symbol>
+      <symbol id="rain" viewBox="0 0 24 24">
+        <path d="M5 14a4 4 0 1 1 2-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M10 13l-3 7m8-7-3 7m6-2-1 3" />
+      </symbol>
+      <symbol id="storm" viewBox="0 0 24 24">
+        <path d="M5 14a4 4 0 1 1 2-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M14 9l-6 7h6l-4 6" />
+      </symbol>
+      <symbol id="snow" viewBox="0 0 24 24">
+        <path d="M12 2v20M3 7l18 10M3 17 21 7M9 3l3 3 3-3M9 21l3-3 3 3M3 10l3-1-1-4m14 14-1-4 3-1" />
+      </symbol>
+      <symbol id="fog" viewBox="0 0 24 24"><path d="M4 6h13M1 10h21M4 14h15M7 18h15" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" /></symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12q10-16 20 0-10 16-20 0Z" />
+        <circle cx="12" cy="12" r="3.5" />
+      </symbol>
+      <symbol id="radio" viewBox="0 0 24 24">
+        <path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-13v16m4-10v4" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor" /></symbol>
+      <symbol id="drag" viewBox="0 0 24 24"><path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5" /></symbol>
+    </svg>
+    <main id="room" aria-label="Interactive apartment">
+      <div id="interior">
+        <div class="facade" id="glass">
+          <div id="city"></div>
+          <canvas id="street" width="900" height="350" aria-hidden="true"></canvas>
+        </div>
+        <button id="look" title="Look out the window" aria-label="Look out the window"></button>
+        <div id="objects"></div>
+      </div>
+      <button class="edge left" data-panel="projects" hidden>
+        <svg><use href="#next" /></svg>Projects
+      </button>
+      <button class="edge right" data-panel="resume" hidden>
+        Résumé<svg><use href="#next" /></svg>
+      </button>
+    </main>
+    <header>
+      <div class="identity">
+        <img src="assets/apartment/sd.svg" alt="" width="58" height="36" />
+        <div>
+          <h1>Soumojit Dalui</h1>
+          <p>Software Engineer</p>
+        </div>
+      </div>
+      <nav>
+        <button data-panel="conditions" id="climate" title="Time and weather" aria-label="Time and weather">
+          <svg id="clock-icon"><use href="#moon" /></svg>
+          <span><time id="clock"></time><small id="location">NYC</small></span>
+        </button>
+        <button class="gold" data-panel="directory" aria-label="Menu">
+          <svg><use href="#menu" /></svg><span>Menu</span>
+        </button>
+      </nav>
+    </header>
+    <footer>
+      <button id="sound" aria-pressed="false" aria-label="Play apartment radio">
+        <svg><use href="#radio" /></svg><span>Radio <b>Off</b></span>
+      </button>
+      <span class="hint"
+        ><svg><use href="#drag" /></svg
+        ><span>Drag to explore <span class="zoom-tip">· Select window to zoom</span></span></span
+      >
+      <button id="return" hidden>← Apartment</button>
+      <div class="tools">
+        <button id="markers" title="Hide labels" aria-label="Hide labels" aria-pressed="true">
+          <svg><use href="#eye" /></svg>
+        </button>
+        <button id="motion" title="Pause movement" aria-label="Pause movement">
+          <svg><use href="#pause" /></svg>
+        </button>
+        <button id="full" title="Full screen" aria-label="Full screen">
+          <svg><use href="#expand" /></svg>
+        </button>
+      </div>
+    </footer>
+    <dialog aria-labelledby="panel-title">
+      <div class="panel-bar">
+        <button class="prev" id="prev">
+          <svg><use href="#next" /></svg><span>Menu</span>
+        </button>
+        <button id="close" aria-label="Close">
+          <svg><use href="#exit" /></svg>
+        </button>
+      </div>
+      <div id="panel-body">
+        <h2 id="panel-title"></h2>
+        <div id="content"></div>
+        <section id="conditions" hidden>
+          <p id="reading"></p>
+          <div class="fields">
+            <label
+              >Lighting<select id="lighting">
+                <option value="auto">Automatic</option>
+                <option value="day">Day</option>
+                <option value="twilight">Twilight</option>
+                <option value="night">Night</option>
+              </select></label
+            >
+            <label
+              >Weather<select id="weather">
+                <option value="auto">Automatic</option>
+                <option value="clear">Clear</option>
+                <option value="cloudy">Cloudy</option>
+                <option value="fog">Fog</option>
+                <option value="rain">Rain</option>
+                <option value="storm">Storm</option>
+                <option value="snow">Snow</option>
+              </select></label
+            >
+            <label
+              >Season<select id="season">
+                <option value="auto">Automatic</option>
+                <option value="winter">Winter</option>
+                <option value="spring">Spring</option>
+                <option value="summer">Summer</option>
+                <option value="autumn">Autumn</option>
+              </select></label
+            >
+          </div>
+          <button class="link" id="auto">Restore automatic settings</button>
+          <h3>Live weather</h3>
+          <p>
+            The window follows New York City’s time, seasons and weather from
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>.
+            To change the view, search for a city or share your approximate location.
+          </p>
+          <form id="find-city">
+            <input
+              type="search"
+              id="city-name"
+              placeholder="City name"
+              aria-label="City name"
+              required
+              maxlength="90"
+            /><button class="gold">Search</button>
+          </form>
+          <div id="cities"></div>
+          <button class="link" id="new-york" hidden>Use New York</button>
+          <button class="link" id="locate">Use my location</button>
+          <button class="link" id="disconnect" hidden>Disconnect</button>
+          <p role="status" id="status"></p>
+        </section>
+      </div>
+    </dialog>
+    <noscript><a href="resume.html">View my résumé and projects</a></noscript>
+  </body>
+</html>

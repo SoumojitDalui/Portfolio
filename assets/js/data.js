@@ -1,14 +1,3 @@
-import * as THREE from "three";
-
-export const focusTargets = {
-  profile: { position: new THREE.Vector3(0.15, 0, 4.4), lookAt: new THREE.Vector3(0, 0.35, 0) },
-  education: { position: new THREE.Vector3(0.1, 0, 3.2), lookAt: new THREE.Vector3(0, -0.75, 0.4) },
-  experience: { position: new THREE.Vector3(3.4, 0, 3.8), lookAt: new THREE.Vector3(0.4, 1.4, 0) },
-  skills: { position: new THREE.Vector3(-3.2, 0, 4.0), lookAt: new THREE.Vector3(0, 2.4, 0) },
-  projects: { position: new THREE.Vector3(2.6, 0, 4.6), lookAt: new THREE.Vector3(0.5, 2.1, 0) },
-  contact: { position: new THREE.Vector3(0, 0, 5.8), lookAt: new THREE.Vector3(0, 3.2, 0) }
-};
-
 export const resumeTreeData = {
   seed: "Soumojit Dalui 2026 portfolio tree",
   experienceTypes: {
