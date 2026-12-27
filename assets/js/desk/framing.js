@@ -4,6 +4,8 @@ export const SCREEN = { z: -16, width: 20, height: 11.25 };
 // Where the camera stands when you lean out. The film was shot from this distance,
 // so turning the head here gives true perspective.
 export const LOOKOUT = [-0.32, 1.79, -2.9];
+// The live city: you stand at x and walk along the window, from its left end to its right end.
+export const WALK = { x: 0.25, z: -0.9, left: -3.1, right: 2.4 };
 const OPENING = { z: -2.04, left: -3.97, right: 3.42, bottom: 0.5, top: 4.06 };
 const DESK = { x: -0.96, y: 3.17, scale: 1.05 };
 const LEAN = { x: -0.4, y: 1.12, scale: 1.07 };

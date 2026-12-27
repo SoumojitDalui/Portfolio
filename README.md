@@ -4,11 +4,11 @@
 
 The homepage is an interactive Three.js workstation inspired by [Felix Rieseberg’s room](https://felixrieseberg.com/). See [the interaction inventory](INTERACTIONS.md) for the controls and their cyberpunk adaptations.
 
-- Drag to look around and scroll to zoom. Select the window to lean out over the city, where dragging turns the view and the zoom goes to 2.6×. Escape returns to the desk.
+- Drag to look around and scroll to zoom. Select the window to walk along it and fly to the buildings of the city. Escape returns to the desk.
 - Select Projects on the computer to browse the 13 projects. Each project has a deep link such as `#work/makodb`.
 - Profile, Projects, Career, Contact and Terminal share a tab bar. Home returns to the Personal Terminal menu at `#tv`. Career includes work and education. The printable résumé is always linked in the bottom corner.
-- Select Open Terminal or press C for the command prompt. Type `HOME` to return to the monitor menu. Try `HELP`, `FILES`, `RUN 07` or `SNAKE`. M opens the radio, Z focuses the main monitor, and 1–6 control the monitor. P opens the profile.
-- Use the illuminated switch on the right of the keyboard or press R for room lighting. Select the lamp to control it independently, the cup to toggle steam, or the radio to choose a station.
+- Select Open Terminal or press C for the command prompt. Type `HOME` to return to the monitor menu. Try `HELP`, `FILES`, `RUN 07` or `SNAKE`. Z focuses the main monitor, and 1–6 control the monitor. P opens the profile.
+- Use the illuminated switch on the right of the keyboard or press R for room lighting. Select the lamp to control it independently, or the cup to drink some coffee. After three sips it is empty and the next click brings a fresh one.
 - Press ? or choose Controls and credits from the clock panel for help and motion controls. Browsers without WebGL 2 use the earlier interactive room at `panorama.html`.
 
 The clock opens Time & weather. By default the window follows New York City’s time, sunrise, sunset and current weather. The city’s calendar sets the season, which tints the daylight. Rain, snow and cloud follow the weather report. The clock on a roof across the street shows the same time as the desk. You can preview lighting, weather and seasons independently.
@@ -23,7 +23,7 @@ The room's light is ray-traced ahead of time in Blender and stored in `assets/ba
 
 Wood, plaster, plastic and metal use photographed surface scans from `assets/textures/`. See `ATTRIBUTIONS.md`. Phones load the colour scans only.
 
-The New York paper cup, coffee surface and printed sleeve are modeled in `assets/js/desk/room.js`. The adjustable lamp is a scanned public-domain model in `assets/models/desk/`, loaded by `assets/js/desk/props.js` and placed in `assets/js/desk/room.js`. To replace the lamp, download its 1k glTF from Poly Haven into a folder named `dl-model-<slug>`, add it to the table at the top of `tools/models/convert.py`, and run:
+The New York paper cup, its coffee and the drinking animation are in `assets/js/desk/coffee.js`. The adjustable lamp is a scanned public-domain model in `assets/models/desk/`, loaded by `assets/js/desk/props.js` and placed in `assets/js/desk/room.js`. To replace the lamp, download its 1k glTF from Poly Haven into a folder named `dl-model-<slug>`, add it to the table at the top of `tools/models/convert.py`, and run:
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/models/convert.py -- <folder holding the downloads> assets/models/desk
@@ -45,9 +45,18 @@ Leave that running, open `http://localhost:8000/?export` once, then:
 
 The bake takes about two minutes on an Apple M4. Add `--quick` for a rough 15-second pass, or `--preview` to render test stills into `tools/bake/work/` without baking.
 
-### The street outside
+### Times Square outside the window
 
-The city outside the window is one street, path-traced ahead of time in Blender and played as a loop of 688 frames (23 seconds). There is a version for night, dusk and day. `tools/city/README.md` explains how to render them.
+The window looks out on a live 3D Times Square at night. Its houses are real shapes that carry pictures ray-traced in Blender from the window and from every stop, so walking along the window shifts the view as it would outside. Cars, people, trains, flying machines, holograms and the club are drawn live.
+
+- Walk with A and D or by dragging. Point at the name, Skills, Projects, Résumé or Contact and click to fly there. Escape comes back.
+- `assets/js/desk/live.js` loads and draws it, `streets.js` holds the rules of traffic and crowds, `flight.js` the camera, `fronts.js` what the buildings say. The pictures and shapes are in `assets/city/live/`.
+- `playlist.js`, `garden.js`, `titles.js` and `cast.js` are plain lists: who plays at the club, what the Garden announces, the words on the tower and who walks the streets.
+- `choice.js` decides who sees it. The filmed street below takes over with data saving on, when the city does not load, or when a device is too slow for it. `?live=0` always shows the film, `?live=1` never does. `?fps=1` writes the speed on the screen.
+
+### The filmed street
+
+The street that stands in for it is path-traced ahead of time in Blender and played as a loop of 688 frames (23 seconds). There is a version for night, dusk and day. `tools/city/README.md` explains how to render them.
 
 - `assets/city/` holds a still picture and a film for each time of day. The still shows first and the film starts from it, so a slow connection, reduced motion or a browser that blocks silent video leaves the still in place. `distance.webp` says how far away each part of the empty street is. A strip below every still and film marks the flying cars, so that clouds and fog stay behind them.
 - `assets/js/desk/cityscape.js` shows them and draws everything live: fog, clouds, rain, snow, lightning, the rooftop clock and the arena's sign. `SCENES` lists which times of day have a film.

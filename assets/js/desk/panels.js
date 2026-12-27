@@ -1,7 +1,8 @@
 import { radio } from "../radio.js";
-import { fridgePortfolio as data } from "../fridgeData.js";
+import { fridgePortfolio as data } from "../fridgeData.js?v=city-1";
 import { shards } from "./display.js?v=harbor-1";
 import { gridRun } from "./grid.js?v=harbor-1";
+import { LIVE } from "./choice.js?v=city-1";
 
 const $ = (s) => document.querySelector(s);
 const numbers = (i) => String(i + 1).padStart(2, "0");
@@ -24,13 +25,22 @@ const keys = {
   online: "1–3 open link  ·  Q terminal",
   logs: "← → explore work highlights",
   console: "Type HELP for commands",
-  music: "← → station  ·  ↑ ↓ volume  ·  Space pause",
-  window: "Drag to look around  ·  Scroll to zoom  ·  Clock sets time and weather",
+  window: LIVE
+    ? "Point at the name or a sign, click to fly there  ·  A D or drag to walk  ·  Scroll to zoom"
+    : "Drag to look around  ·  Scroll to zoom  ·  Clock sets time and weather",
+  "at about": "Esc or click: back to the window",
+  "at skills": "Scroll to look closer  ·  Esc: back to the window",
+  "at projects": "Click a window to open the project  ·  Scroll to look closer  ·  Esc: back",
+  "at resume": "Click the poster to read or print it  ·  Scroll to look closer  ·  Esc: back",
+  "at hello": "Point at one of the four, click to open it  ·  Esc: back to the window",
   tv: "P profile  ·  W projects  ·  C terminal",
 };
 const mobile = {
   home: "",
-  window: "Drag to look around",
+  window: LIVE ? "Tap a place to fly there" : "Drag to look around",
+  "at projects": "Tap a window to open the project",
+  "at resume": "Tap the poster to read it",
+  "at hello": "Tap one of the four",
   tv: "Tap a menu item or open Terminal",
 };
 
@@ -42,10 +52,11 @@ export function interfaceFor(go, notify) {
     index,
     record = 0,
     timer,
-    game = null;
+    game = null,
+    away = null; // the building the camera has flown to
   const keyboard = () => matchMedia("(hover:hover) and (min-width:720px)").matches;
   function hints() {
-    $("#keys").textContent = (keyboard() ? keys : mobile)[page] || "";
+    $("#keys").textContent = (keyboard() ? keys : mobile)[page === "window" && away ? "at " + away : page] || "";
   }
   addEventListener("resize", hints);
   function work() {
@@ -127,42 +138,12 @@ export function interfaceFor(go, notify) {
     buttons[record].scrollIntoView({ block: "nearest" });
     panel.querySelector(".highlight").textContent = data.experience[record].detail;
   }
-  function music() {
-    const bars = Array.from(
-      { length: 42 },
-      (_, j) =>
-        j * 2.4 +
-        "% " +
-        (8 + Math.round(Math.sin(j * 0.32) * 18 + Math.cos(j * 73) * 9 + Math.sin(j * 42) * 6) + 30) +
-        "%"
-    ).join(",");
-    panel.innerHTML =
-      "<small>FM / APARTMENT RADIO</small><h2>" +
-      audio.name +
-      '</h2><span class="track" style="clip-path:polygon(0 100%,' +
-      bars +
-      ',100% 100%)"></span>' +
-      '<div class="line">' +
-      action("◀ Prev", "prev") +
-      action(audio.playing ? "Pause" : "Play", "play") +
-      action("Next ▶", "next") +
-      "</div>" +
-      '<label>Volume<input type="range" min="0" max="100" aria-label="Volume" value="' +
-      Math.round(audio.volume * 100) +
-      '"></label>';
-    panel.querySelector("input").oninput = (e) => {
-      audio.volume = e.target.value / 100;
-    };
-  }
-  sound.addEventListener("click", () => {
-    if (page === "music") music();
-  });
   function prompt(message = "Type HELP for commands or choose a shortcut.") {
     panel.innerHTML =
       bar("COMMAND LINE", "ONLINE") +
       '<pre></pre><form id="command"><span>NYC ~ $</span><input placeholder="Enter command" aria-label="Terminal command" autocomplete="off" spellcheck="false" maxlength="64"><button aria-label="Execute command">↵</button></form>' +
       '<div class="shortcuts">' +
-      ["HELP", "FILES", "RUN", "CITY", "MUSIC"].map((k) => action(k, k.toLowerCase())).join("") +
+      ["HELP", "FILES", "RUN", "CITY"].map((k) => action(k, k.toLowerCase())).join("") +
       "</div>";
     panel.querySelector("pre").textContent = message;
     const input = panel.querySelector("input");
@@ -185,7 +166,7 @@ export function interfaceFor(go, notify) {
     if (Object.hasOwn(routes, cmd)) return go(routes[cmd]);
     if (cmd === "help" || cmd === "?")
       return prompt(
-        "PROFILE  PROJECTS  CAREER  CONTACT  HOME\nFILES   RUN 07   MUSIC  CITY\nSNAKE   OPTIONS  CLEAR  EXIT"
+        "PROFILE  PROJECTS  CAREER  CONTACT  HOME\nFILES   RUN 07   CITY\nSNAKE   OPTIONS  CLEAR  EXIT"
       );
     if (cmd === "files") {
       prompt("Project directory · RUN 01–" + numbers(shards.length));
@@ -226,8 +207,6 @@ export function interfaceFor(go, notify) {
       return;
     }
     if (id.startsWith("record-")) return selectHighlight(Number(id.slice(7)));
-    if (id === "next" || id === "prev") return audio.tune(id === "next" ? 1 : -1);
-    if (id === "play") return sound.click();
     if (["run", "help", "files", "city"].includes(id)) return command(id);
     go(id);
   }
@@ -246,9 +225,9 @@ export function interfaceFor(go, notify) {
         game.key(e);
         return true;
       }
-      if (/^f[1-5]$/.test(k)) {
+      if (/^f[1-4]$/.test(k)) {
         e.preventDefault();
-        command(["help", "files", "run", "city", "music"][Number(k.slice(1)) - 1]);
+        command(["help", "files", "run", "city"][Number(k.slice(1)) - 1]);
         return true;
       }
       if (panel.querySelector("input") === e.target) return true;
@@ -292,16 +271,6 @@ export function interfaceFor(go, notify) {
       selectHighlight(record + step);
       return true;
     }
-    if (page === "music" && (step || k === " ")) {
-      e.preventDefault();
-      if (k === " ") sound.click();
-      else if (k === "arrowleft" || k === "arrowright") audio.tune(step);
-      else {
-        audio.volume -= step * 0.1;
-        music();
-      }
-      return true;
-    }
     return false;
   }
   function show(next, i, animate) {
@@ -312,22 +281,21 @@ export function interfaceFor(go, notify) {
     page = next;
     hints();
     const pc = ["console", "online", "about"].includes(page);
-    const render = { about: bio, online: directory, console: prompt, work, logs, music }[page];
+    const render = { about: bio, online: directory, console: prompt, work, logs }[page];
     panel.hidden = true;
     panel.replaceChildren();
     panel.setAttribute("aria-label", $("#tabs [aria-current]")?.textContent || page);
     panel.dataset.kind = pc ? "pc" : page;
     panel.dataset.page = page;
     if (!render) return;
-    if (animate && page === "music") panel.classList.add("rise");
     const reveal = () => {
       panel.hidden = false;
       render();
       panel.scrollTop = 0;
       if (page !== "console") panel.focus({ preventScroll: true });
     };
-    if (animate) timer = setTimeout(reveal, page === "music" ? 180 : 785);
+    if (animate) timer = setTimeout(reveal, 785);
     else reveal();
   }
-  return { show, key, click: audio.click };
+  return { show, key, click: audio.click, away(on) { away = on; hints(); } };
 }

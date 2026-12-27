@@ -2,7 +2,7 @@
 // seamless film for night, dusk and day. Weather, fog, the rooftop clock and the arena's sign are live.
 import * as T from "../../vendor/three.js";
 import { COMMON, RAIN, SNOW, GLASS } from "./shaders.js?v=harbor-1";
-import { SCREEN, place } from "./framing.js?v=street-4";
+import { SCREEN, place } from "./framing.js?v=houses-1";
 import { openFilm } from "./film.js?v=street-4";
 
 // film: false shows the still picture alone.
@@ -361,7 +361,8 @@ export function cityscape(scene) {
     weather.uPx.value = (1.35 * pixels) / (2 * tall);
     rain.visible = state.rain > 0.02;
     snow.visible = state.snow > 0.02;
-    pane.visible = state.wet > 0.02;
+    // Right at the glass the beads would be as big as eyes.
+    pane.visible = state.wet > 0.02 && !(square && camera.position.z < 0);
 
     // Keep the film's edges behind the window frame, wherever the camera goes.
     const at = place(
@@ -371,9 +372,10 @@ export function cityscape(scene) {
     street.position.x = at.x;
     street.position.y = at.y;
     street.scale.set(at.scale, at.scale, 1);
-    street.visible = at.seen;
+    street.visible = at.seen && !square;
+    if (square) square.frame(t, paused ? 0 : dt, camera, state);
 
-    if (paused || !at.seen) reel?.pause();
+    if (paused || !at.seen || square) reel?.pause();
     else if (reel) {
       if (reel.step(performance.now())) {
         moving.image = reel.picture;
@@ -400,10 +402,21 @@ export function cityscape(scene) {
       }
     }
     uniforms.uFlash.value = flash;
+    if (square) square.flash.value = flash;
     return flash;
   }
 
+  // The live Times Square in place of the film (see choice.js and live.js).
+  let square;
+  async function live(renderer) {
+    const { liveCity } = await import("./live.js?v=city-1");
+    square = await liveCity(renderer, { small });
+    outside(square.screen, -4);
+    return square;
+  }
+
   return {
+    live,
     // Resolves once there is a picture to look at.
     show,
     update(light, kind, wind = 12, effects) {
