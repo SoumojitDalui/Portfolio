@@ -1,3 +1,6 @@
+@font-face { font-family: "Archivo wide"; src: url("../fonts/archivo-wide.woff") format("woff"); }
+@font-face { font-family: "Archivo plain"; src: url("../fonts/archivo-plain.woff") format("woff"); }
+@font-face { font-family: "Archivo narrow"; src: url("../fonts/archivo-narrow.woff") format("woff"); }
 @font-face {
   font-family: Rajdhani;
   font-weight: 500;
@@ -180,34 +183,6 @@ footer {
   scrollbar-color: #376265 #061519;
   overscroll-behavior: contain;
 }
-#device[data-kind="music"] {
-  right: 4vw;
-  top: 11%;
-  width: min(38vw, 510px);
-  height: 76%;
-  padding: clamp(13px, 1.7vw, 28px);
-  background:
-    repeating-linear-gradient(transparent 0 3px, #0002 3px 4px),
-    linear-gradient(135deg, #0b222a, #04131d 60%, #11212b);
-  border: 7px solid #2f353c;
-  border-top: 10px solid #383e42;
-  border-radius: 13px;
-  box-shadow:
-    0 0 0 3px #080810,
-    0 0 0 5px #343035,
-    0 25px 65px #000b,
-    inset 0 0 0 2px #091113,
-    inset 0 0 38px #060b13;
-  transform: perspective(1200px) rotateY(-5deg) rotateZ(1deg);
-}
-#device[data-kind="music"]::before {
-  content: "";
-  display: block;
-  background: var(--hot);
-  height: 4px;
-  width: 24%;
-  margin-bottom: 8px;
-}
 #device h2 {
   font:
     700 clamp(21px, 2.2vw, 32px)/1.06 Rajdhani,
@@ -319,37 +294,8 @@ footer {
   gap: 0.55em;
   flex-wrap: wrap;
 }
-#device[data-kind="music"] {
-  top: 24%;
-  height: auto;
-  max-height: 60%;
-}
-#device input[type="range"] {
-  accent-color: var(--ice);
-}
-#device .track {
-  display: block;
-  background: linear-gradient(90deg, #24c4cf, #ffe970);
-  height: 50px;
-  mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 8px);
-  margin: 1em 0;
-}
 body:has(dialog[open]) #device {
   visibility: hidden;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #device.rise {
-    animation: lift 0.68s cubic-bezier(0.17, 0.73, 0.25, 1);
-  }
-  @keyframes lift {
-    from {
-      transform: perspective(800px) translate(-15%, 74%) rotateX(77deg) scale(0.48);
-      opacity: 0;
-    }
-    28% {
-      opacity: 1;
-    }
-  }
 }
 @media (max-width: 850px) {
   #keys {
@@ -360,10 +306,6 @@ body:has(dialog[open]) #device {
     min-height: 37px;
     font-size: 16px;
     padding: 3px 8px;
-  }
-  #device[data-kind="music"] {
-    width: min(52vw, 460px);
-    transform: none;
   }
 }
 @media (max-width: 640px), (max-aspect-ratio: 4/5) {
@@ -390,15 +332,6 @@ body:has(dialog[open]) #device {
     font-size: 16px;
     text-align: center;
   }
-  #device[data-kind="music"] {
-    left: 5vw;
-    right: auto;
-    width: 90vw;
-    top: 16%;
-    height: 70%;
-    max-height: 70%;
-    transform: none;
-  }
   #device[data-kind="pc"],
   #device[data-kind="logs"] {
     border: 2px solid #13414c;
@@ -410,13 +343,6 @@ body:has(dialog[open]) #device {
   }
   footer {
     bottom: 6px;
-  }
-  #device[data-kind="music"] {
-    top: 15%;
-    height: 68%;
-    max-height: 68%;
-    width: 52vw;
-    transform: none;
   }
 }
 #device[data-kind="work"] .entry {
@@ -679,10 +605,7 @@ body:has(dialog[open]) #device {
 #tabs {
   display: none;
 }
-#computer:has(#device[data-kind="music"]) {
-  display: contents;
-}
-#computer:has(#device:not([hidden]):not([data-kind="music"])) {
+#computer:has(#device:not([hidden])) {
   position: absolute;
   z-index: 1;
   display: grid;
@@ -691,12 +614,12 @@ body:has(dialog[open]) #device {
   background: #130c15;
   container-type: inline-size;
 }
-#computer #device:not([data-kind="music"]) {
+#computer #device {
   position: relative;
   font-size: inherit;
   border: 0;
 }
-#computer:has(#device:not([hidden]):not([data-kind="music"])) #tabs {
+#computer:has(#device:not([hidden])) #tabs {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   border-bottom: 2px solid #ff675b;
@@ -771,7 +694,7 @@ body:has(dialog[open]) #device {
   padding: 1.25cqw 2.25cqw;
 }
 @container (max-width:560px) {
-  #computer:has(#device:not([hidden]):not([data-kind="music"])) #tabs {
+  #computer:has(#device:not([hidden])) #tabs {
     grid-template-columns: repeat(3, 1fr);
   }
   #tabs a {
@@ -878,5 +801,195 @@ body:has(dialog[open]) #device {
   }
   .career .job {
     row-gap: 0.35em;
+  }
+}
+
+/* The menu at the window: a strip of icons, as in an old racing game. The frame jumps to an icon and the camera
+   swings round to its building. Only for fingers: with a mouse you point at the signs themselves (see the end). */
+#city-menu {
+  --cell: clamp(60px, 6.1vw, 96px);
+  --tall: clamp(64px, 5.9vw, 90px);
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 74px 130px calc(max(14px, env(safe-area-inset-bottom)) + 58px)
+    max(calc(var(--pad) - 4px), env(safe-area-inset-left));
+  background: radial-gradient(ellipse 100% 100% at 22% 100%, #05030ce0, #05030ca6 46%, transparent 100%);
+  font-family: Rajdhani, sans-serif;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+#city-menu[hidden] {
+  display: none;
+}
+#city-menu ul {
+  position: relative;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Four corners around the chosen icon. */
+#city-menu ul::before {
+  --c: #ff9d1e;
+  --long: 15px;
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--cell);
+  height: var(--tall);
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / var(--long) 3px, linear-gradient(var(--c) 0 0) 0 0 / 3px var(--long),
+    linear-gradient(var(--c) 0 0) 100% 0 / var(--long) 3px, linear-gradient(var(--c) 0 0) 100% 0 / 3px var(--long),
+    linear-gradient(var(--c) 0 0) 0 100% / var(--long) 3px, linear-gradient(var(--c) 0 0) 0 100% / 3px var(--long),
+    linear-gradient(var(--c) 0 0) 100% 100% / var(--long) 3px, linear-gradient(var(--c) 0 0) 100% 100% / 3px var(--long);
+  background-repeat: no-repeat;
+  transform: translateX(calc(var(--at, 0) * var(--cell)));
+  transition: transform 0.24s cubic-bezier(0.25, 1.45, 0.45, 1);
+}
+#city-menu button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--tall);
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #e2deec;
+  font: inherit;
+  text-transform: inherit;
+  text-shadow: 0 1px 7px #000;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#city-menu svg {
+  width: clamp(25px, 2.3vw, 36px);
+  height: clamp(25px, 2.3vw, 36px);
+  fill: currentColor;
+  stroke: none;
+  filter: drop-shadow(0 1px 5px #000);
+  transition: transform 0.24s cubic-bezier(0.25, 1.45, 0.45, 1);
+}
+#city-menu svg .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+  stroke-linecap: butt;
+}
+/* The name stands under the frame, only for the chosen one. */
+#city-menu span {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -7px);
+  transition: opacity 0.14s, transform 0.24s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+#city-menu li:first-child span {
+  left: 0;
+  justify-items: start;
+  transform: translate(0, -7px);
+}
+#city-menu b {
+  font-size: clamp(23px, 2.05vw, 32px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.035em;
+}
+#city-menu small {
+  color: #ffc061;
+  font-size: clamp(15px, 1.15vw, 18px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+#city-menu button:is(:hover, :focus-visible) {
+  color: #fff;
+}
+#city-menu [aria-current] {
+  color: #fff;
+}
+#city-menu [aria-current] svg {
+  transform: scale(1.5);
+}
+#city-menu [aria-current] span {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#city-menu li:first-child [aria-current] span {
+  transform: none;
+}
+#city-menu button:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: -2px;
+}
+@media (max-width: 760px) {
+  /* On a phone the strip takes the whole width, above the buttons of the page. */
+  #city-menu {
+    --cell: calc((100vw - 2 * var(--pad)) / 6);
+    --tall: 62px;
+    right: 0;
+    padding: 40px var(--pad) calc(max(14px, env(safe-area-inset-bottom)) + 112px);
+    background: linear-gradient(transparent, #05030cc4 60px, #05030cc4 calc(100% - 74px), #05030c80);
+  }
+  #city-menu svg {
+    width: 24px;
+    height: 24px;
+  }
+  #city-menu li:last-child span {
+    left: auto;
+    right: 0;
+    justify-items: end;
+    transform: translate(0, -7px);
+  }
+  #city-menu li:last-child [aria-current] span {
+    transform: none;
+  }
+}
+@media (max-height: 560px) {
+  /* Sideways there is no room for both a building and the strip; the button at the bottom leads back. */
+  #city-menu[data-away] {
+    display: none;
+  }
+  #city-menu {
+    --cell: 50px;
+    --tall: 48px;
+    padding: 30px 60px 91px max(var(--pad), env(safe-area-inset-left));
+  }
+  #city-menu svg {
+    width: 21px;
+    height: 21px;
+  }
+  #city-menu b {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #city-menu :is(svg, span),
+  #city-menu ul::before {
+    transition: none;
+  }
+}
+/* Out of sight, but still there for the Tab key and for screen readers. */
+#city-place {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  #city-menu {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

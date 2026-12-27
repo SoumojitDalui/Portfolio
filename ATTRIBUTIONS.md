@@ -41,6 +41,8 @@
 The pictures and films in `assets/city/` were rendered in Blender from an original scene. The layout, shop names, advertisements, club and arena are original. It uses:
 
 - People, vehicles, street furniture and the objects on the boards from [Mint's free 3D models](https://mint.gg/free-3d-models), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- The clouds over the live city come from [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) by Jarod Guest and Sergej Majboroda on Poly Haven, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), recoloured for a night over a neon city.
+- The flying cabs, police craft, freighters and the monorail in the live city are original models.
 - Facades, asphalt and paving from [ambientCG](https://ambientcg.com/), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
-- Recorded motion and reference bodies for the dancers and the DJ's shadow from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), copyright Microsoft Corporation, under the MIT licence. Only rendered pictures of them ship with the site.
+- Recorded motion and reference bodies for the dancers and the DJ's shadow from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), copyright Microsoft Corporation, under the MIT licence. Only rendered pictures of them ship with the site. The way people walk in the live city ([walks.js](assets/js/desk/walks.js)) is computed from four of its recorded walks; the licence is in [walks-LICENSE.txt](assets/js/desk/walks-LICENSE.txt).
 - [Archivo](https://github.com/Omnibus-Type/Archivo) for the lettering on the boards, under the SIL Open Font License.

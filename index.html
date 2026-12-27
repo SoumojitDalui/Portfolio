@@ -23,8 +23,36 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/apartment/sd.svg" />
     <link rel="stylesheet" href="assets/css/apartment.css?v=seasons-1" />
-    <script type="module" src="assets/js/desk/main.js?v=street-4"></script>
-    <link rel="stylesheet" href="assets/css/desk.css?v=street-4" />
+    <script>
+      // After an update a browser can mix old files from its store with new ones, and then the desk never starts. If it is
+      // still loading a few seconds after an error, everything is fetched fresh once and the page opens again.
+      (() => {
+        const waiting = () => document.querySelector("#load")?.hidden !== true;
+        let busy = false;
+        async function mend() {
+          if (busy || !waiting()) return;
+          busy = true;
+          if (sessionStorage.getItem("mended")) {
+            // Perhaps this device cannot carry the live city: one last try with the filmed street (choice.js).
+            if (!sessionStorage.getItem("city-film")) {
+              sessionStorage.setItem("city-film", "did not load");
+              return location.reload();
+            }
+            document.querySelector("#load").textContent = "This did not load. Please try another browser, or open the résumé.";
+            return;
+          }
+          sessionStorage.setItem("mended", "1");
+          const own = performance.getEntriesByType("resource").map((e) => e.name).filter((url) => url.startsWith(location.origin));
+          await Promise.allSettled([location.href, ...new Set(own)].map((url) => fetch(url, { cache: "reload" })));
+          location.reload();
+        }
+        addEventListener("error", (e) => { if (!e.filename || e.filename.startsWith(location.origin)) setTimeout(mend, 4000); });
+        addEventListener("unhandledrejection", () => setTimeout(mend, 4000));
+        const started = setInterval(() => { if (!waiting()) { sessionStorage.removeItem("mended"); clearInterval(started); } }, 1000);
+      })();
+    </script>
+    <script type="module" src="assets/js/desk/main.js?v=city-1"></script>
+    <link rel="stylesheet" href="assets/css/desk.css?v=city-1" />
     <link rel="preload" href="assets/fonts/rajdhani-bold.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
@@ -91,7 +119,7 @@
           <svg id="clock-icon"><use href="#moon" /></svg>
           <time id="clock"></time><small id="location"></small>
         </button>
-        <button id="sound" aria-label="Play apartment radio" aria-pressed="false">
+        <button id="sound" aria-label="Play music" aria-pressed="false">
           <svg><use href="#radio" /></svg><span>Sound <b>Off</b></span>
         </button>
         <a href="resume.html" id="plain" title="Open the printable résumé"
@@ -111,12 +139,12 @@
           <p>
             Move the pointer over the desk to identify objects. Select Projects on the computer to browse your
             work. Select the window to lean out over New York in 2077, then drag to look around and scroll to
-            zoom. Select the lamp to switch it on or off, the cup to toggle steam, or the radio for music. Use
+            zoom. Select the lamp to switch it on or off or the cup to drink some coffee. Use
             the switch beside the keyboard or press R to toggle the room lights.
           </p>
           <p>
-            Choose Home on any computer page to return to the monitor menu. Use C for the command terminal, M
-            for music, Z to focus the monitor and Esc for the desk. The clock controls time and weather.
+            Choose Home on any computer page to return to the monitor menu. Use C for the command terminal,
+            Z to focus the monitor and Esc for the desk. The clock controls time and weather.
           </p>
           <p>
             Keys 1–3 switch between Home, Projects and Career. Keys 4–6 toggle the monitor’s underscan, sync
@@ -125,7 +153,7 @@
           <button class="link" id="motion">Pause motion</button>
           <h3>Open a device</h3>
           <p>
-            <a href="#console">Terminal</a> · <a href="#music">Radio</a> · <a href="#window">Window</a> ·
+            <a href="#console">Terminal</a> · <a href="#window">Window</a> ·
             <a href="#tv">Monitor</a>
           </p>
           <h3>Other views</h3>

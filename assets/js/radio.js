@@ -52,7 +52,7 @@ export function radio(button) {
   }
   function setState() {
     button.setAttribute("aria-pressed", playing);
-    button.setAttribute("aria-label", (playing ? "Stop" : "Play") + " apartment radio");
+    button.setAttribute("aria-label", (playing ? "Stop" : "Play") + " music");
     button.querySelector("b").textContent = playing ? "On" : "Off";
   }
   button.onclick = async () => {

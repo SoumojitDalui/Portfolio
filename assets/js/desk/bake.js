@@ -5,7 +5,7 @@ import * as T from "../../vendor/three.js";
 
 const SKIP = new Set(["skyline"]);
 const FOLDER = new URL("../../bake/", import.meta.url);
-const lightFile = name => new URL(name + "?v=2059706954", FOLDER);
+const lightFile = name => new URL(name + "?v=1474313741", FOLDER);
 
 // The same walk, in the same order, numbers meshes for export and for applying a bake.
 export function listMeshes(scene) {
@@ -232,7 +232,7 @@ export async function applyBake(scene, renderer) {
     uLampWeight: { value: new T.Vector3() },
     uPracWeight: { value: new T.Vector3() },
   };
-  const surfaces = scannedSurfaces(loader);
+  const surfaces = scannedSurfaces(loader), stays = { value: 0 };
   const made = new Map();
   function baked(original) {
     if (made.has(original)) return made.get(original);
@@ -246,7 +246,8 @@ export async function applyBake(scene, renderer) {
     material.lightMap = sky;
     material.lightMapIntensity = 0;
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, weights, (surface || surfaces.none).uniforms);
+      // A thing that is picked up leaves the lamp's light behind (0 in its place, 1 in the hand).
+      Object.assign(shader.uniforms, weights, (surface || surfaces.none).uniforms, { uCarried: original.userData.carried || stays });
       shader.vertexShader =
         "varying vec3 vGrainAt, vGrainFacing;\n" +
         shader.vertexShader.replace(
@@ -260,6 +261,7 @@ export async function applyBake(scene, renderer) {
         `uniform sampler2D uBakeLamp, uBakePrac, uBakeSuns, uGrainColor, uGrainNormal, uGrainRough;
 uniform vec3 uSkyWeight, uHighWeight, uLowWeight, uLampWeight, uPracWeight, uGrainMean;
 uniform vec4 uGrain;
+uniform float uCarried;
 varying vec3 vGrainAt, vGrainFacing;
 vec2 grainUv() {
   vec3 facing = abs( vGrainFacing );
@@ -302,7 +304,7 @@ vec2 grainUv() {
   vec3 fromLamp = texture2D( uBakeLamp, vLightMapUv ).rgb;
   vec3 fromPrac = texture2D( uBakePrac, vLightMapUv ).rgb;
   vec3 fromSuns = texture2D( uBakeSuns, vLightMapUv ).rgb;
-  vec3 bakedLight = fromSky * fromSky * uSkyWeight + fromLamp * fromLamp * uLampWeight + fromPrac * fromPrac * uPracWeight
+  vec3 bakedLight = fromSky * fromSky * uSkyWeight + fromLamp * fromLamp * uLampWeight * mix( 1.0, 0.07, uCarried ) + fromPrac * fromPrac * uPracWeight
     + fromSuns.r * fromSuns.r * uHighWeight + fromSuns.g * fromSuns.g * uLowWeight;
   vec3 totalDiffuse = material.diffuseColor * bakedLight;`
           )

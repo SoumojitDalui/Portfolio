@@ -1,13 +1,13 @@
 import * as T from "../../vendor/three.js";
-import { apartment, accessories } from "./room.js?v=street-4";
-import { receiver } from "./devices.js?v=harbor-1";
+import { apartment, accessories } from "./room.js?v=city-1";
 import { display, shards } from "./display.js?v=harbor-1";
 import { connectWeather, sceneTime, NEW_YORK } from "../conditions.js?v=street-4";
-import { interfaceFor } from "./panels.js?v=career-1";
-import { LOOKOUT, reach, widest } from "./framing.js?v=street-4";
+import { interfaceFor } from "./panels.js?v=city-1";
+import { LOOKOUT, WALK, reach, widest } from "./framing.js?v=houses-1";
 import { finishing } from "./post.js?v=harbor-1";
-import { applyBake } from "./bake.js?v=harbor-1";
+import { applyBake } from "./bake.js?v=houses-1";
 import { loadProps } from "./props.js";
+import { LIVE as live, pacer, toFilm } from "./choice.js?v=city-1";
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#scene");
@@ -32,10 +32,16 @@ await Promise.allSettled([
 ]);
 const city = apartment(scene);
 // Fetch the view for this hour while the room is still being built.
-const firstView = city.show(sceneTime(new Date(), null, NEW_YORK.timezone).light);
+// The live Times Square is there at night only, and you can walk along the window.
+let menu; // the ways through the city: strip of icons on a phone, keys and plain links everywhere (menu.js)
+const firstView = live
+  ? city.live(renderer).then((square) => {
+      square.resize(canvas.width, canvas.height);
+      window.square = square;
+    })
+  : city.show(sceneTime(new Date(), null, NEW_YORK.timezone).light);
 const props = accessories(scene, await loadProps());
 const monitor = display(scene);
-const updateRadio = receiver(scene);
 
 // Development: ?inspect exposes the scene in the console as window.room.
 if (new URLSearchParams(location.search).has("inspect")) window.room = scene;
@@ -156,6 +162,7 @@ dialog.onclick = (e) => {
   if (e.target === dialog || e.target.closest('a[href^="#"]')) dialog.close();
 };
 connectWeather((light, weather, wind, effects) => {
+  if (live) light = "night";
   mood.light = light;
   mood.weather = weather;
   mood.tint = seasonalLight[effects.season];
@@ -165,6 +172,9 @@ connectWeather((light, weather, wind, effects) => {
 
 // Beyond this the filmed street would look soft.
 const CLOSEST = 2.6;
+// In the live city: the keys that are held down to walk along the window, and how fast you go.
+const held = new Set();
+let pace = 0;
 let current = "home",
   selected = -1,
   t = 0,
@@ -201,23 +211,24 @@ function view() {
       return [0, 1.49, 3.2, 0, 1.176, 0.002, focusFov(2.95, 2.02, 3.21)];
     case "tv":
       return [0, 1.59, 2.89, 0, 1.051, 0, focusFov(3.14, 2.08, 2.9)];
-    case "music":
-      return [1.12, 1.04, 2.74, 2.61, 0.4, 0.59, 36];
     case "window":
+      if (live) return [WALK.x, LOOKOUT[1], WALK.z, WALK.x, LOOKOUT[1], WALK.z - 40, widest(narrow ? 52 : 48, ratio)];
       // Lean out past the frame. From here the view turns instead of sliding.
       return [...LOOKOUT, LOOKOUT[0], LOOKOUT[1] - 1.8, LOOKOUT[2] - 40, widest(narrow ? 52 : 44, ratio)];
     default:
       return base;
   }
 }
+let sharpest = 1.6;
 function resize() {
   width = innerWidth;
   height = innerHeight;
   narrow = matchMedia("(max-width:640px),(max-aspect-ratio:4/5)").matches;
   camera.aspect = width / height;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6, Math.sqrt(3600000 / (width * height))));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, sharpest, Math.sqrt(3600000 / (width * height))));
   renderer.setSize(width, height, false);
   post.resize(canvas.width, canvas.height);
+  window.square?.resize(canvas.width, canvas.height);
   flight = null;
   pose = view();
   align();
@@ -243,7 +254,7 @@ resize();
 const screenPages = new Set(["about", "online", "console", "logs", "work"]);
 function navigate() {
   const [page, project] = location.hash.slice(1).split("/");
-  const next = ["work", "about", "logs", "online", "music", "tv", "console", "window"].includes(page)
+  const next = ["work", "about", "logs", "online", "tv", "console", "window"].includes(page)
     ? page
     : "home";
   const index = shards.findIndex((p) => p.id === project);
@@ -281,7 +292,12 @@ function navigate() {
       : (shards[idx]?.title || (current === "logs" ? "Career" : current.toUpperCase())) + " · ") +
     "Soumojit Dalui";
   $("#computer").removeAttribute("style");
-  device.classList.remove("rise");
+  // Away from the window the camera returns to it.
+  menu?.show(current === "window");
+  if (menu && current !== "window") {
+    window.square.fly(null);
+    ui.away(null);
+  }
   ui.show(current, selected, change && !still);
   align();
 }
@@ -292,21 +308,22 @@ function go(id) {
   else location.hash = hash;
 }
 addEventListener("hashchange", navigate);
-$("#back").onclick = () => go("home");
+$("#back").onclick = () => (menu?.at ? menu.choose("") : go("home"));
 navigate();
 
 function act(id) {
   if (!id) return;
   ui.click();
   if (id === "lights") return setRoomLights(!mood.room);
-  if (id === "coffee") return props.coffee();
+  if (id === "coffee") return props.coffee(still);
   if (id === "lamp") {
     mood.lamp = props.lamp();
     renderer.shadowMap.needsUpdate = true;
     return;
   }
   if (id === "weather") return settings(true);
-  if (id === "radio") id = "music";
+  if (id === "github") return void open("https://github.com/SoumojitDalui", "_blank", "noopener");
+  if (id === "resume") return void open("resume.html", "_blank", "noopener");
   if (Object.hasOwn(monitor.filters, id)) {
     const filters = monitor.filters;
     filters[id] = !filters[id];
@@ -320,6 +337,12 @@ function act(id) {
 function hit(e) {
   const point = new T.Vector2((e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2);
   ray.setFromCamera(point, camera);
+  if (live && current === "window" && window.square) {
+    const o = ray.ray.origin,
+      d = ray.ray.direction,
+      far = (window.square.screen.position.z - o.z) / d.z;
+    return window.square.pick(o.x + d.x * far, o.y + d.y * far);
+  }
   const hits = ray.intersectObjects(scene.children);
   for (const h of hits) {
     if (!h.object.visible) continue;
@@ -332,6 +355,13 @@ function hit(e) {
 }
 // Zooming in narrows the view, so the head may turn further before the city runs out.
 function limitLook() {
+  if (live) {
+    panX = T.MathUtils.clamp(panX, WALK.left - WALK.x, WALK.right - WALK.x);
+    // Zoomed in, you may look down to the kerb and up to the ball: as far as the whole view reached before.
+    const more = T.MathUtils.degToRad(view()[6] * (1 - 1 / zoom)) / 2;
+    panY = T.MathUtils.clamp(panY, -0.12 - more, 0.2 + more);
+    return;
+  }
   const { yaw, pitch } = reach(view()[6] / zoom, camera.aspect);
   panX = T.MathUtils.clamp(panX, -yaw, yaw);
   panY = T.MathUtils.clamp(panY, -pitch, pitch);
@@ -343,11 +373,18 @@ canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId);
 };
 function clearHover() {
+  if (menu) {
+    window.square.point(null);
+    window.square.inside.hover(null);
+    menu.forget();
+  }
   hover = "";
   tip.hidden = true;
   canvas.style.cursor = "grab";
 }
-canvas.onpointerleave = () => {
+canvas.onpointerleave = (e) => {
+  // A finger leaves the glass right after every tap; what it chose stays chosen until the next one.
+  if (e.pointerType === "touch") return;
   clearHover();
   pointer.set(0, 0);
 };
@@ -359,7 +396,20 @@ canvas.onpointermove = (e) => {
   if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) drag.moved = true;
   if (drag?.moved) {
     clearHover();
-    if (current === "window") {
+    if (menu?.at) {
+      // Up there is no window to walk along, but if you have stepped closer you can look around.
+      window.square.pan((e.clientX - drag.x) / width, (drag.y - e.clientY) / height);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      return;
+    }
+    if (current === "window" && live) {
+      // Pull the city past: you walk along the glass instead of turning your head.
+      const turn = (camera.fov * Math.PI) / 180 / height;
+      panX = drag.px + (drag.x - e.clientX) * turn * 9;
+      panY = drag.py + (e.clientY - drag.y) * turn;
+      limitLook();
+    } else if (current === "window") {
       // One pixel of drag turns the view by one pixel of sky.
       const turn = (camera.fov * Math.PI) / 180 / height;
       panX = drag.px + (drag.x - e.clientX) * turn;
@@ -378,11 +428,16 @@ canvas.onpointermove = (e) => {
   if (e.pointerType === "touch") return;
   pointer.set((e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2);
   const item = hit(e);
-  if (!item.action) return clearHover();
+  if (!item.label) return clearHover();
+  if (menu) {
+    window.square.point(item.sign);
+    window.square.inside.hover(item.place ? item : null);
+    menu.forget();
+  }
   hover = item.action;
   tip.textContent = item.label;
-  tip.hidden = false;
-  canvas.style.cursor = "pointer";
+  tip.hidden = !!item.quiet;
+  canvas.style.cursor = item.action || item.sign || item.url ? "pointer" : "grab";
   tip.style.left = Math.min(width - tip.offsetWidth - 10, e.clientX + 14) + "px";
   tip.style.top = Math.min(height - 40, e.clientY + 14) + "px";
 };
@@ -390,27 +445,61 @@ canvas.onpointerup = (e) => {
   const item = drag && !drag.moved ? hit(e) : null;
   drag = null;
   clearHover();
-  if (item) act(item.action);
+  if (item?.sign) {
+    ui.click();
+    menu.choose(item.sign);
+  } else if (item?.place) {
+    window.square.inside.hover(item);
+    openItem(item);
+  } else if (item?.action) act(item.action);
+  else if (item && menu?.at && current === "window") menu.choose(""); // a click on the open street flies back
 };
+// Something on a building: a project, a contact card or the résumé on the wall.
+function openItem(item) {
+  if (!item.url) return;
+  ui.click();
+  if (!item.url.startsWith("mailto:")) return void open(item.url, "_blank", "noopener");
+  // Not everybody has a mail program, so the address is copied as well.
+  navigator.clipboard?.writeText(item.line).then(() => notify("Address copied"), () => {});
+  location.href = item.url;
+}
+let stepped = -1e9; // when the wheel last moved you closer to a building or away from it
 canvas.onwheel = (e) => {
-  if (e.ctrlKey || e.metaKey || !["home", "window"].includes(current)) return;
+  if (menu?.at) {
+    // At a building: step closer to what is under the pointer, or scroll back out and on to the window.
+    e.preventDefault();
+    const by = Math.exp(-(e.deltaMode ? e.deltaY * 30 : e.deltaY) * (e.ctrlKey ? 0.008 : 0.0016));
+    if (window.square.nearer(by, (e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2)) stepped = e.timeStamp;
+    else if (e.timeStamp - stepped > 450 && menu.out(e)) menu.choose("");
+    return;
+  }
+  if (((e.ctrlKey || e.metaKey) && !(menu && current === "window")) || !["home", "window"].includes(current)) return;
   e.preventDefault();
-  zoom = T.MathUtils.clamp(zoom * Math.exp(-e.deltaY * 0.001), 1, current === "window" ? CLOSEST : 2.2);
+  zoom = T.MathUtils.clamp(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.008 : 0.001)), 1, current === "window" ? CLOSEST : 2.2);
   leaning = false;
   if (current === "window") limitLook();
   $("#back").hidden = zoom === 1 && current === "home" && !panX && !panY;
 };
 addEventListener("keydown", (e) => {
   if (dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === "Escape") return go("home");
+  if (e.key === "Escape") return menu?.at ? menu.choose("") : go("home");
   if (ui.key(e)) return;
+  if (menu && current === "window" && ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+    e.preventDefault();
+    return menu.arrow(e.key);
+  }
+  if (menu && current === "window" && e.key === "Enter" && !e.target.matches("button,a") && menu.enter()) return;
+  if (live && current === "window" && STEP[e.key]) {
+    e.preventDefault();
+    if (menu?.at) menu.choose("");
+    return held.add(STEP[e.key]);
+  }
   if (e.target.matches("input,select,textarea,button,a") && [" ", "Enter"].includes(e.key)) return;
   if (e.key === "?") return settings(false);
   const id = {
     r: "lights",
     p: "about",
     c: "console",
-    m: "music",
     z: "tv",
     w: "work",
     1: "home",
@@ -425,10 +514,41 @@ addEventListener("keydown", (e) => {
     act(id);
   }
 });
+const STEP = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1, A: -1, D: 1 };
+addEventListener("keyup", (e) => held.delete(STEP[e.key]));
+addEventListener("blur", () => held.clear());
 let last = 0,
   ready = false;
+// Development: ?fps=1 writes the speed on the screen, to read it off a phone.
+let meter;
+if (new URLSearchParams(location.search).has("fps")) {
+  const label = document.body.appendChild(document.createElement("div"));
+  label.style.cssText =
+    "position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9;padding:6px 10px;background:#000c;color:#fff;font:600 16px/1.3 monospace;pointer-events:none";
+  let count = 0,
+    slow = 0,
+    start = performance.now(),
+    before = start;
+  meter = (now) => {
+    count++;
+    slow = Math.max(slow, now - before);
+    before = now;
+    if (now - start < 1000) return;
+    label.textContent = `${Math.round((count * 1000) / (now - start))} per second, slowest ${Math.round(slow)} ms, ${canvas.width}x${canvas.height}`;
+    count = slow = 0;
+    start = now;
+  };
+}
+// A device that cannot keep up first gets a less sharp picture, then the filmed street.
+const keepsUp = live && pacer();
 function render(now) {
   requestAnimationFrame(render);
+  meter?.(now);
+  const advice = keepsUp && window.square && keepsUp(now);
+  if (advice === "easier" && !flight && !window.square.flying.goal) {
+    sharpest = 1;
+    resize();
+  } else if (advice === "film") toFilm();
   const dt = Math.min(0.08, (now - then) * 0.001);
   then = now;
   if (!still) t += dt;
@@ -446,17 +566,34 @@ function render(now) {
   else camera.position.lerp(v, easing);
   // At the window the nearest geometry is outdoors. Spend depth precision
   // on distant glass, metal trim and doors when zoomed into the skyline.
-  camera.near = current === "window" && !flight ? 1.8 : 0.19;
+  camera.near = current === "window" && !flight && !live ? 1.8 : 0.19;
   camera.fov = pose[6] / zoom;
   camera.updateProjectionMatrix();
   camera.lookAt(pose[3] + panX, pose[4] + panY, pose[5]);
   if (now - last > (still ? 950 : 53) || lastScreen === null || hover !== lastScreen) {
-    updateRadio(t, $("#sound").getAttribute("aria-pressed") === "true");
     monitor.frame(hover);
     last = now;
     lastScreen = hover;
   }
-  if (current === "window" && !flight) {
+  if (current === "window" && !flight && live) {
+    const wish = (held.has(1) ? 1.7 : 0) - (held.has(-1) ? 1.7 : 0);
+    pace += (wish - pace) * (1 - Math.exp(-dt * 7));
+    panX += pace * dt;
+    if (Math.abs(pace) > 0.05) clearHover(); // the signs slide away under a resting pointer
+    limitLook();
+    // The mouse alone moves nothing here: only walking does.
+    lookYaw += (panX - lookYaw) * easing;
+    lookPitch += (panY - lookPitch) * easing;
+    camera.position.set(WALK.x + lookYaw, LOOKOUT[1], WALK.z);
+    v.set(0, Math.sin(lookPitch), -Math.cos(lookPitch));
+    pose[0] = camera.position.x;
+    pose[1] = camera.position.y;
+    pose[2] = camera.position.z;
+    pose[3] = pose[0];
+    pose[4] = pose[1] + v.y * 40;
+    pose[5] = pose[2] + v.z * 40;
+    camera.lookAt(pose[3], pose[4], pose[5]);
+  } else if (current === "window" && !flight) {
     lookYaw += (panX + tilt * 0.22 * pointer.x - lookYaw) * easing;
     lookPitch += (panY - 0.045 + tilt * 0.12 * pointer.y - lookPitch) * easing;
     if (leaning) {
@@ -479,7 +616,7 @@ function render(now) {
     pose[5] = pose[2] + v.z * 40;
     camera.lookAt(pose[3], pose[4], pose[5]);
   }
-  props.drift(t);
+  props.drift(t, dt, camera, !!flight, still);
   city.frame(t, dt, camera, canvas.height, still);
   relight(dt);
   post.render(scene, camera, t);
@@ -488,6 +625,28 @@ function render(now) {
     ready = true;
   }
 }
+if (live)
+  firstView.then(async () => {
+    const [{ cityMenu }, { STOPS }, { PROFILE }] = await Promise.all([import("./menu.js?v=city-1"), import("./flight.js?v=city-1"), import("./fronts.js?v=city-1")]);
+    const square = window.square, titles = { about: PROFILE.name, skills: "Skills", projects: "Projects", resume: "Résumé", hello: "Contact" };
+    menu = cityMenu({
+      fly(name) {
+        clearHover();
+        zoom = 1;
+        square.fly(name);
+        if (name) menu.fill(titles[name], square.inside.items(name), name === "about" ? [PROFILE.role, ...PROFILE.lines.map((l) => `${l[0]}: ${l[1]}${l[2] ? `, ${l[2]}` : ""}`)] : []);
+        ui.away(name);
+        $("#back").textContent = name ? "Window · Esc" : "Desk · Esc";
+      },
+      aim: (name) => square.point(name),
+      hover: (item) => square.inside.hover(item),
+      open: openItem,
+    });
+    menu.show(current === "window");
+    // The sharp pictures of the stops come once the city has settled, one after the other.
+    const fetchStops = async () => { for (const name of Object.keys(STOPS)) await window.square.prepare(name); };
+    const settle = setInterval(() => { if (current !== "window") return; clearInterval(settle); setTimeout(fetchStops, 1500); }, 700);
+  });
 // A slow connection should not hold up the desk.
-await Promise.race([firstView, new Promise((done) => setTimeout(done, 3000))]);
+await Promise.race([firstView, new Promise((done) => setTimeout(done, live ? 20000 : 3000))]);
 requestAnimationFrame(render);

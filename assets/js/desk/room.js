@@ -21,7 +21,8 @@ import {
   tube,
   ring,
 } from "./objects.js";
-import { cityscape } from "./cityscape.js?v=street-4";
+import { coffee } from "./coffee.js?v=houses-1";
+import { cityscape } from "./cityscape.js?v=city-1";
 
 function wallArt(scene, x, y, flip) {
   const art = texture(512, 728, (c, w, h) => {
@@ -87,7 +88,6 @@ export function apartment(scene) {
   for (const [x, z, w, d] of [
     [-2.16, 0.05, 1.2, 1.2],
     [-1.81, 1.08, 0.78, 0.74],
-    [2.14, 0.43, 1.68, 0.92],
     [0, 0, 4, 2.75],
   ]) {
     shadow(scene, x, z, w, d, 0.98, 0.006);
@@ -115,12 +115,12 @@ export function apartment(scene) {
     box(scene, -0.275, y, -1.97, 7.75, 0.173, 0.24, frame, 0.02);
     box(scene, -0.275, y, -1.839, 7.68, 0.033, 0.012, steel);
   }
-  for (const x of [-4.04, 3.49, -1.15]) {
+  // One big pane: nothing stands in the way of the city.
+  for (const x of [-4.04, 3.49]) {
     box(scene, x, 2.29, -2, 0.159, 3.64, 0.205, frame, 0.015);
     box(scene, x + 0.04, 2.29, -1.893, 0.024, 3.64, 0.026, steel, 0.005);
     box(scene, x - 0.086, 2.29, -1.967, 0.035, 3.63, 0.096, rubber);
   }
-  box(scene, -0.275, 3.47, -1.98, 7.58, 0.078, 0.136, frame, 0.012);
   box(scene, -0.28, 0.338, -1.836, 7.89, 0.132, 0.64, dark, 0.028);
   box(scene, -0.28, 0.361, -1.51, 7.72, 0.019, 0.009, basic("#ffa363"));
   for (let j = 0; j < 5; j++)
@@ -137,7 +137,6 @@ export function apartment(scene) {
       "#b19b83"
     );
   cyl(scene, 3.24, 1.76, -1.66, 0.024, 0.12, dark, 0.044);
-  box(scene, -1.069, 2.37, -1.844, 0.059, 0.32, 0.078, steel, 0.018);
   // The opening itself is the click target. The city beyond it is a film on a distant screen.
   interactive(
     plane(
@@ -166,6 +165,7 @@ export function apartment(scene) {
     glint = 1;
   return {
     show: city.show,
+    live: city.live,
     // Baked lighting leaves the live lights only highlights to add.
     soften(amount) {
       glint = amount;
@@ -252,99 +252,14 @@ export function accessories(scene, props) {
   );
   icon.material.transparent = true;
   icon.rotation.x = -Math.PI / 2;
-  const cup = interactive(group(scene, -1.81, 0, 1.08), "coffee", "Toggle coffee steam");
-  shadow(cup, 0, 0, 0.8, 0.66);
-  const wrap = texture(1536, 640, (c, w, h) => {
-    c.fillStyle = "#183c83";
-    c.fillRect(0, 0, w, h);
-    c.strokeStyle = "#fff5de";
-    c.lineWidth = 9;
-    for (const y of [48, 505]) {
-      for (let x = 0; x < w; x += 96) {
-        c.beginPath();
-        c.moveTo(x, y + 77);
-        c.lineTo(x, y);
-        c.lineTo(x + 72, y);
-        c.lineTo(x + 72, y + 53);
-        c.lineTo(x + 48, y + 53);
-        c.lineTo(x + 48, y + 24);
-        c.lineTo(x + 24, y + 24);
-        c.lineTo(x + 24, y + 77);
-        c.lineTo(x + 96, y + 77);
-        c.stroke();
-      }
-      c.fillStyle = "#ffb43d";
-      c.fillRect(0, y - 19, w, 7);
-      c.fillRect(0, y + 90, w, 7);
-    }
-    c.textAlign = "center";
-    for (const x of [384, 1152]) {
-      c.fillStyle = "#fff8e9";
-      c.font = "bold 69px Georgia";
-      c.fillText("WE ARE HAPPY", x, 226, 512);
-      c.fillText("TO SERVE YOU", x, 306, 512);
-      c.strokeStyle = c.fillStyle = "#ffbe36";
-      c.lineWidth = 8;
-      for (const cx of [x - 135, x, x + 135]) {
-        c.beginPath();
-        c.ellipse(cx + 42, 406, 18, 13, 0, 0, Math.PI * 2);
-        c.stroke();
-        c.beginPath();
-        c.arc(cx, 392, 44, 0, Math.PI);
-        c.fill();
-        c.fillRect(cx - 55, 439, 110, 8);
-        for (const line of [-18, 0, 18]) {
-          c.beginPath();
-          c.moveTo(cx + line, 382);
-          c.bezierCurveTo(cx + line + 20, 365, cx + line - 20, 352, cx + line, 335);
-          c.stroke();
-        }
-      }
-    }
-    grain(c, w, h, 30);
-  });
-  const paper = paint("#fff7e2", 0.76, 0);
-  const cupBody = cyl(cup, 0, 0.251, 0, 0.195, 0.48, paint("#ffffff", 0.81, 0, { map: wrap }), 0.141, true);
-  cupBody.rotation.y = -Math.PI * 0.44;
-  cyl(cup, 0, 0.247, 0, 0.191, 0.475, paper, 0.136, true).material.side = T.DoubleSide;
-  ring(cup, 0, 0.491, 0, 0.193, 0.011, paper).rotation.x = Math.PI / 2;
-  ring(cup, 0, 0.013, 0, 0.137, 0.01, paper).rotation.x = Math.PI / 2;
-  const coffee = texture(512, 512, (c, w, h) => {
-    const gradient = c.createRadialGradient(248, 262, 8, 256, 256, 256);
-    gradient.addColorStop(0, "#110808");
-    gradient.addColorStop(0.91, "#261008");
-    gradient.addColorStop(0.985, "#5d2f13");
-    gradient.addColorStop(1, "#200d07");
-    c.fillStyle = gradient;
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = "#ac703b";
-    for (let i = 0; i < 108; i++) {
-      const a = seed(i) * 1.85 + 2.15,
-        r = 248 - seed(i + 13) * 9;
-      c.beginPath();
-      c.arc(256 + r * Math.cos(a), 256 + r * Math.sin(a), 0.6 + seed(i + 6) * 2, 0, Math.PI * 2);
-      c.fill();
-    }
-  });
-  cyl(cup, 0, 0.448, 0, 0.187, 0.004, paint("#ffffff", 0.18, 0, { map: coffee, envMapIntensity: 0.18 }));
-  const steam = group(cup, 0, 0.47, 0);
-  const wisps = Array.from({ length: 14 }, () => glow(steam, 0, 0, 0, 0.18, 0.26, "#ffe2bf", 0.05));
+  const cup = coffee(scene);
   return {
     lights(on) {
       thumb.position.x = on ? 0.167 : -0.02;
       track.color.set(on ? "#37f7ff" : "#ff5734");
     },
-    coffee() {
-      steam.visible = !steam.visible;
-    },
-    drift(t) {
-      if (!steam.visible) return;
-      wisps.forEach((w, i) => {
-        const f = (t * 0.48 + i / wisps.length) % 1;
-        w.position.set(Math.cos(6 * f - t) * 0.04 + Math.sin(i * 7) * 0.04, 0.45 * f, 0.024 * Math.cos(i));
-        w.material.opacity = 0.056 * Math.sin(Math.PI * f);
-      });
-    },
+    coffee: cup.drink,
+    drift: cup.frame,
     lamp(on = !spot.visible) {
       halo.visible = bounce.visible = spot.visible = on;
       inner.color.set(spot.visible ? "#fff4c4" : "#837764");
